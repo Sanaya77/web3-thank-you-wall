@@ -201,7 +201,7 @@ npm run dev
 ### Live Demo
 
 ```
-https://your-vercel-app.vercel.app
+https://web3-thank-you-wall.vercel.app
 ```
 
 ### Etherscan
