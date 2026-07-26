@@ -251,13 +251,7 @@ Information Technology Student • Web3 Developer
 https://github.com/Sanaya77
 
 
-# 📄 License
-
-Licensed under the MIT License.
-
----
-
-# ❤️ Built For
+#  Built For
 
 **MetaMask Community Builder Challenge – Pune**
 
