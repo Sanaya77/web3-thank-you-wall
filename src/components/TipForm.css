@@ -1,0 +1,200 @@
+/* TipForm Styles */
+
+.tip-form-card {
+  padding: 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  height: 100%;
+}
+
+/* Creator header */
+.tf-creator-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 18px;
+}
+
+.tf-creator-avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-display);
+  font-size: 12px;
+  font-weight: 800;
+  color: #fff;
+  flex-shrink: 0;
+}
+
+.tf-creator-label {
+  font-size: 11px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  font-weight: 600;
+}
+
+.tf-creator-name {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.tf-divider {
+  height: 1px;
+  background: var(--border-dim);
+  margin-bottom: 22px;
+}
+
+/* Notices */
+.tf-notice {
+  background: rgba(22, 199, 132, 0.06);
+  border: 1px solid rgba(22, 199, 132, 0.2);
+  border-radius: var(--r-md);
+  padding: 10px 14px;
+  font-size: 12px;
+  color: var(--emerald);
+  margin-bottom: 16px;
+  overflow: hidden;
+}
+
+.tf-notice-warn {
+  background: rgba(245, 158, 11, 0.06);
+  border-color: rgba(245, 158, 11, 0.2);
+  color: #fbbf24;
+}
+
+/* Form body */
+.tf-body {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  flex: 1;
+}
+
+.tf-field { display: flex; flex-direction: column; gap: 8px; }
+
+/* Presets */
+.tf-presets {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+
+.tf-chip {
+  padding: 6px 13px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-elevated);
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: var(--font-body);
+  transition: all var(--t-fast);
+}
+.tf-chip:not(:disabled):hover {
+  border-color: var(--border-emerald);
+  color: var(--emerald);
+  background: var(--emerald-dim);
+}
+.tf-chip-active {
+  border-color: var(--border-emerald) !important;
+  background: var(--emerald-dim) !important;
+  color: var(--emerald) !important;
+}
+.tf-chip:disabled { opacity: 0.35; cursor: not-allowed; }
+
+/* Amount input */
+.tf-amount-wrap { position: relative; }
+
+.tf-eth-sym {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--emerald);
+  pointer-events: none;
+  font-family: var(--font-display);
+}
+
+.tf-amount-input {
+  padding-left: 32px !important;
+  font-size: 20px !important;
+  font-weight: 700 !important;
+  font-family: var(--font-display) !important;
+  letter-spacing: -0.02em;
+}
+
+.tf-amount-input::-webkit-outer-spin-button,
+.tf-amount-input::-webkit-inner-spin-button { -webkit-appearance: none; }
+.tf-amount-input[type=number] { -moz-appearance: textfield; }
+
+.tf-input-err {
+  border-color: rgba(239, 68, 68, 0.4) !important;
+  box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.08) !important;
+}
+
+.tf-err {
+  font-size: 12px;
+  color: #f87171;
+}
+
+.tf-optional {
+  color: var(--text-muted);
+  font-weight: 400;
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 11px;
+}
+
+.tf-char-count {
+  font-size: 11px;
+  color: var(--text-muted);
+  text-align: right;
+  margin-top: -4px;
+}
+.tf-char-over { color: #f87171; }
+
+/* Meta rows */
+.tf-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-dim);
+  border-radius: var(--r-md);
+  padding: 12px 14px;
+}
+
+.tf-meta-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.tf-meta-label {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.tf-meta-value {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.tf-meta-balance { color: var(--emerald); }
+
+/* Submit button */
+.tf-send-btn {
+  font-size: 15px;
+  padding: 14px;
+  font-weight: 700;
+}

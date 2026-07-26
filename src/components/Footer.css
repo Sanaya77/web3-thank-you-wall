@@ -1,0 +1,68 @@
+/* Footer Styles */
+
+.footer {
+  padding-bottom: 48px;
+}
+
+.footer-line {
+  height: 1px;
+  background: var(--border-dim);
+  margin-bottom: 36px;
+}
+
+.footer-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  text-align: center;
+}
+
+.footer-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.footer-logo {
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text-primary);
+  letter-spacing: -0.02em;
+}
+
+.footer-net { font-size: 10px; }
+
+.footer-links {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.footer-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--text-muted);
+  text-decoration: none;
+  font-weight: 500;
+  transition: color var(--t-fast);
+}
+.footer-link:hover { color: var(--emerald); }
+.footer-link-static { cursor: default; }
+.footer-link-static:hover { color: var(--text-muted); }
+
+.footer-sep {
+  width: 3px; height: 3px;
+  border-radius: 50%;
+  background: var(--text-dim);
+}
+
+.footer-copy {
+  font-size: 11px;
+  color: var(--text-dim);
+}
