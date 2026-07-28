@@ -127,10 +127,10 @@ function SkeletonCard() {
 interface SupporterWallProps {
   tips: Tip[];
   isLoading: boolean;
-  isConnected: boolean;
+  isConnected?: boolean;
 }
 
-export function SupporterWall({ tips, isLoading, isConnected }: SupporterWallProps) {
+export function SupporterWall({ tips, isLoading, isConnected: _isConnected }: SupporterWallProps) {
   const [visible, setVisible] = useState(PAGE_SIZE);
   const loaderRef = useRef<HTMLDivElement>(null);
 
@@ -179,16 +179,8 @@ export function SupporterWall({ tips, isLoading, isConnected }: SupporterWallPro
           </div>
         )}
 
-        {/* Not connected */}
-        {!isLoading && !isConnected && (
-          <div className="sw-empty">
-            <p className="sw-empty-title">Connect wallet to load supporters</p>
-            <p className="sw-empty-desc">The supporter feed is loaded live from the blockchain.</p>
-          </div>
-        )}
-
-        {/* No tips yet */}
-        {!isLoading && isConnected && tips.length === 0 && (
+        {/* Empty state (no tips yet) */}
+        {!isLoading && tips.length === 0 && (
           <div className="sw-empty">
             <p className="sw-empty-title">No tips yet</p>
             <p className="sw-empty-desc">Be the first to support — send a tip above.</p>

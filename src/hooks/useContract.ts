@@ -1,15 +1,32 @@
 import { useState, useCallback, useEffect, useRef } from "react";
-import { BrowserProvider, Contract, parseEther, formatEther } from "ethers";
+import { BrowserProvider, JsonRpcProvider, Contract, parseEther, formatEther } from "ethers";
 import type { Eip1193Provider } from "ethers";
 import type { Tip, TxStatus } from "../types";
 import { CONTRACT_ADDRESS, CONTRACT_ABI, ETHERSCAN_BASE } from "../config";
+
+const SEPOLIA_RPC_ENDPOINTS = [
+  "https://rpc.sepolia.org",
+  "https://ethereum-sepolia-rpc.publicnode.com",
+  "https://1rpc.io/sepolia",
+];
 
 function getProvider() {
   if (!window.ethereum) throw new Error("MetaMask not found");
   return new BrowserProvider(window.ethereum as Eip1193Provider);
 }
 
-export function useContract(address: string | null) {
+function getReadOnlyProvider() {
+  if (window.ethereum) {
+    try {
+      return new BrowserProvider(window.ethereum as Eip1193Provider);
+    } catch {
+      // fallback to public RPC
+    }
+  }
+  return new JsonRpcProvider(SEPOLIA_RPC_ENDPOINTS[0]);
+}
+
+export function useContract(_address: string | null) {
   const [tips, setTips] = useState<Tip[]>([]);
   const [txStatus, setTxStatus] = useState<TxStatus>("idle");
   const [txHash, setTxHash] = useState<string | null>(null);
@@ -27,24 +44,49 @@ export function useContract(address: string | null) {
     setIsLoadingTips(true);
 
     try {
-      const provider = getProvider();
-      const contract = new Contract(CONTRACT_ADDRESS, CONTRACT_ABI, provider);
+      // Build list of providers to try (MetaMask first, then public Sepolia RPCs)
+      const providersToTry = [];
+      if (window.ethereum) {
+        try {
+          providersToTry.push(new BrowserProvider(window.ethereum as Eip1193Provider));
+        } catch {
+          // ignore
+        }
+      }
+      for (const url of SEPOLIA_RPC_ENDPOINTS) {
+        providersToTry.push(new JsonRpcProvider(url));
+      }
 
-      const filter = contract.filters.NewTip();
-      const events = await contract.queryFilter(filter, 0, "latest");
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      let events: any[] = [];
+      let fetchSuccess = false;
 
-      const parsed: Tip[] = events
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        .map((e: any) => ({
-          sender: e.args[0],
-          amount: formatEther(e.args[1]),
-          message: e.args[2],
-          timestamp: Number(e.args[3]),
-          txHash: e.transactionHash,
-        }))
-        .reverse();
+      for (const provider of providersToTry) {
+        try {
+          const contract = new Contract(CONTRACT_ADDRESS, CONTRACT_ABI, provider);
+          const filter = contract.filters.NewTip();
+          events = await contract.queryFilter(filter, 0, "latest");
+          fetchSuccess = true;
+          break;
+        } catch (err) {
+          console.warn("Failed fetching tips with provider, trying fallback:", err);
+        }
+      }
 
-      setTips(parsed);
+      if (fetchSuccess) {
+        const parsed: Tip[] = events
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          .map((e: any) => ({
+            sender: e.args[0],
+            amount: formatEther(e.args[1]),
+            message: e.args[2],
+            timestamp: Number(e.args[3]),
+            txHash: e.transactionHash,
+          }))
+          .reverse();
+
+        setTips(parsed);
+      }
     } catch (err) {
       console.error("Failed to fetch tips:", err);
     } finally {
@@ -56,7 +98,7 @@ export function useContract(address: string | null) {
   const fetchOwner = useCallback(async () => {
     if (!CONTRACT_ADDRESS || !CONTRACT_ABI.length) return;
     try {
-      const provider = getProvider();
+      const provider = getReadOnlyProvider();
       const contract = new Contract(CONTRACT_ADDRESS, CONTRACT_ABI, provider);
       const owner: string = await contract.owner();
       setContractOwner(owner.toLowerCase());
@@ -69,7 +111,7 @@ export function useContract(address: string | null) {
   const fetchContractBalance = useCallback(async () => {
     if (!CONTRACT_ADDRESS) return;
     try {
-      const provider = getProvider();
+      const provider = getReadOnlyProvider();
       const bal = await provider.getBalance(CONTRACT_ADDRESS);
       setContractBalance(formatEther(bal));
     } catch (err) {
@@ -81,43 +123,49 @@ export function useContract(address: string | null) {
   const subscribeLive = useCallback(() => {
     if (!CONTRACT_ADDRESS || !CONTRACT_ABI.length || !window.ethereum) return;
 
-    const provider = getProvider();
-    const contract = new Contract(CONTRACT_ADDRESS, CONTRACT_ABI, provider);
+    try {
+      const provider = getProvider();
+      const contract = new Contract(CONTRACT_ADDRESS, CONTRACT_ABI, provider);
 
-    const handler = (
-      sender: string,
-      amount: bigint,
-      message: string,
-      timestamp: bigint,
-      event: { transactionHash: string }
-    ) => {
-      const newTip: Tip = {
-        sender,
-        amount: formatEther(amount),
-        message,
-        timestamp: Number(timestamp),
-        txHash: event.transactionHash,
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const handler = (
+        sender: string,
+        amount: bigint,
+        message: string,
+        timestamp: bigint,
+        event: { transactionHash: string }
+      ) => {
+        const newTip: Tip = {
+          sender,
+          amount: formatEther(amount),
+          message,
+          timestamp: Number(timestamp),
+          txHash: event.transactionHash,
+        };
+
+        setTips((prev) => {
+          if (prev.some((t) => t.txHash === newTip.txHash)) return prev;
+          return [newTip, ...prev];
+        });
+        fetchContractBalance();
       };
 
-      setTips((prev) => [newTip, ...prev]);
-      fetchContractBalance();
-    };
+      contract.on("NewTip", handler);
 
-    contract.on("NewTip", handler);
-
-    listenerRef.current = () => {
-      contract.off("NewTip", handler);
-    };
+      listenerRef.current = () => {
+        contract.off("NewTip", handler);
+      };
+    } catch {
+      // live subscription optional if provider doesn't support WebSocket/events
+    }
   }, [fetchContractBalance]);
 
-  // ── Init on wallet connect ──
+  // ── Init on mount & when address changes ──
   useEffect(() => {
-    if (address) {
-      fetchTips();
-      fetchOwner();
-      fetchContractBalance();
-      subscribeLive();
-    }
+    fetchTips();
+    fetchOwner();
+    fetchContractBalance();
+    subscribeLive();
 
     return () => {
       if (listenerRef.current) {
@@ -125,7 +173,7 @@ export function useContract(address: string | null) {
         listenerRef.current = null;
       }
     };
-  }, [address, fetchTips, fetchOwner, fetchContractBalance, subscribeLive]);
+  }, [fetchTips, fetchOwner, fetchContractBalance, subscribeLive]);
 
   // ── Send tip ──
   const sendTip = useCallback(
