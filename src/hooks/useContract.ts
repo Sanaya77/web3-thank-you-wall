@@ -5,10 +5,13 @@ import type { Tip, TxStatus } from "../types";
 import { CONTRACT_ADDRESS, CONTRACT_ABI, ETHERSCAN_BASE } from "../config";
 
 const SEPOLIA_RPC_ENDPOINTS = [
-  "https://rpc.sepolia.org",
+  "https://sepolia.drpc.org",
   "https://ethereum-sepolia-rpc.publicnode.com",
-  "https://1rpc.io/sepolia",
+  "https://rpc-sepolia.rockx.com",
 ];
+
+const CONTRACT_DEPLOY_BLOCK = 11300000;
+const CHUNK_SIZE = 9000;
 
 function getProvider() {
   if (!window.ethereum) throw new Error("MetaMask not found");
@@ -45,7 +48,7 @@ export function useContract(_address: string | null) {
 
     try {
       // Build list of providers to try (MetaMask first, then public Sepolia RPCs)
-      const providersToTry = [];
+      const providersToTry: (BrowserProvider | JsonRpcProvider)[] = [];
       if (window.ethereum) {
         try {
           providersToTry.push(new BrowserProvider(window.ethereum as Eip1193Provider));
@@ -65,7 +68,19 @@ export function useContract(_address: string | null) {
         try {
           const contract = new Contract(CONTRACT_ADDRESS, CONTRACT_ABI, provider);
           const filter = contract.filters.NewTip();
-          events = await contract.queryFilter(filter, 0, "latest");
+
+          const latestBlock = await provider.getBlockNumber();
+          const startBlock = Math.max(CONTRACT_DEPLOY_BLOCK, latestBlock - 200000);
+
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          let allLogs: any[] = [];
+          for (let from = startBlock; from <= latestBlock; from += CHUNK_SIZE) {
+            const to = Math.min(latestBlock, from + CHUNK_SIZE - 1);
+            const logs = await contract.queryFilter(filter, from, to);
+            allLogs = allLogs.concat(logs);
+          }
+
+          events = allLogs;
           fetchSuccess = true;
           break;
         } catch (err) {
