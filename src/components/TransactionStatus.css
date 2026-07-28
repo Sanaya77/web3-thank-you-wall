@@ -1,123 +1,180 @@
-/* TransactionStatus Styles */
+/* ── Transaction Status Overlay ── */
 
 .ts-overlay {
   position: fixed;
   inset: 0;
-  z-index: 300;
+  z-index: 1000;
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(9, 9, 11, 0.7);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  background: rgba(14, 15, 17, 0.88);
+  backdrop-filter: blur(24px) saturate(1.2);
+  -webkit-backdrop-filter: blur(24px) saturate(1.2);
   padding: 24px;
 }
 
 .ts-card {
-  max-width: 440px;
+  position: relative;
   width: 100%;
-  padding: 40px;
+  max-width: 460px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--r-2xl);
+  padding: 52px 44px 44px;
   display: flex;
   flex-direction: column;
   align-items: center;
+  gap: 24px;
   text-align: center;
-  gap: 18px;
-  position: relative;
   overflow: hidden;
 }
 
-/* Variant borders */
-.ts-confirmed { border-color: rgba(22, 199, 132, 0.2); }
-.ts-failed    { border-color: rgba(239, 68, 68, 0.2); }
-.ts-pending   { border-color: rgba(255,255,255,0.1); }
-.ts-waiting   { border-color: rgba(255,255,255,0.08); }
+/* Top accent line */
+.ts--confirmed .ts-card {
+  border-color: rgba(34, 197, 94, 0.15);
+}
+.ts--failed .ts-card {
+  border-color: rgba(248, 113, 113, 0.12);
+}
 
-/* Close button */
 .ts-close {
   position: absolute;
-  top: 16px; right: 16px;
+  top: 18px;
+  right: 18px;
   background: none;
   border: none;
-  cursor: pointer;
   color: var(--text-muted);
-  padding: 4px;
-  border-radius: 6px;
+  cursor: pointer;
+  padding: 6px;
+  border-radius: var(--r-sm);
+  transition: all var(--t-fast);
   display: flex;
-  transition: color var(--t-fast);
 }
-.ts-close:hover { color: var(--text-primary); }
+.ts-close:hover {
+  color: var(--text-primary);
+  background: rgba(255,255,255,0.05);
+}
 
-/* Icon */
 .ts-icon-wrap {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 80px; height: 80px;
+  width: 80px;
+  height: 80px;
   border-radius: 50%;
 }
 
-.ts-waiting .ts-icon-wrap   { background: rgba(255,255,255,0.05); color: var(--text-muted); }
-.ts-pending .ts-icon-wrap   { background: rgba(255,255,255,0.05); color: var(--text-secondary); }
-.ts-confirmed .ts-icon-wrap { background: rgba(22, 199, 132, 0.1); color: var(--emerald); }
-.ts-failed .ts-icon-wrap    { background: rgba(239, 68, 68, 0.1); color: #f87171; }
+.ts--waiting .ts-icon-wrap {
+  color: var(--gold);
+  background: var(--gold-dim);
+}
+.ts--pending .ts-icon-wrap {
+  color: var(--text-secondary);
+  background: rgba(255, 255, 255, 0.03);
+}
+.ts--confirmed .ts-icon-wrap {
+  color: var(--emerald);
+  background: var(--emerald-dim);
+  box-shadow: 0 0 40px rgba(34, 197, 94, 0.1);
+}
+.ts--failed .ts-icon-wrap {
+  color: #f87171;
+  background: rgba(239, 68, 68, 0.08);
+}
 
-.ts-spin { animation: ts-rotate 1s linear infinite; }
-@keyframes ts-rotate { to { transform: rotate(360deg); } }
+.ts-spin {
+  animation: spin 1s linear infinite;
+}
 
-/* Text */
-.ts-text { display: flex; flex-direction: column; gap: 8px; }
+.ts-text {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
 
 .ts-title {
   font-family: var(--font-display);
-  font-size: 20px;
+  font-size: 1.5rem;
   font-weight: 700;
   color: var(--text-primary);
-  letter-spacing: -0.02em;
+  letter-spacing: -0.025em;
 }
 
 .ts-desc {
-  font-size: 13px;
-  color: var(--text-muted);
-  line-height: 1.55;
-  max-width: 320px;
+  font-size: 14px;
+  color: var(--text-secondary);
+  line-height: 1.65;
+  max-width: 340px;
 }
 
-/* Hash */
 .ts-hash {
-  background: var(--bg-elevated);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 18px;
+  background: var(--bg-input);
   border: 1px solid var(--border-dim);
   border-radius: var(--r-md);
-  padding: 8px 14px;
   width: 100%;
+  justify-content: center;
 }
 
 .ts-hash-text {
   font-size: 12px;
   color: var(--text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-/* Actions */
+.ts-hash-copy {
+  background: none;
+  border: none;
+  color: var(--text-dim);
+  cursor: pointer;
+  display: flex;
+  padding: 3px;
+  transition: all var(--t-fast);
+  border-radius: var(--r-xs);
+}
+.ts-hash-copy:hover {
+  color: var(--text-primary);
+  background: rgba(255,255,255,0.04);
+}
+
 .ts-actions {
   display: flex;
   gap: 10px;
   flex-wrap: wrap;
   justify-content: center;
+  width: 100%;
+  padding-top: 4px;
 }
 
-/* Confirmed glow */
+/* Success glow */
 .ts-glow {
   position: absolute;
-  bottom: -60px;
+  top: -60px;
   left: 50%;
   transform: translateX(-50%);
-  width: 220px;
-  height: 120px;
-  background: radial-gradient(ellipse, rgba(22, 199, 132, 0.18), transparent 70%);
+  width: 300px;
+  height: 160px;
+  background: radial-gradient(ellipse, rgba(34, 197, 94, 0.1), transparent 70%);
   pointer-events: none;
-  border-radius: 50%;
-  animation: ts-glow-pulse 2.5s ease-in-out infinite;
+  animation: ts-glow-pulse 3s ease-in-out infinite;
 }
 @keyframes ts-glow-pulse {
   0%, 100% { opacity: 0.6; }
   50% { opacity: 1; }
+}
+
+/* ── Responsive ── */
+@media (max-width: 480px) {
+  .ts-card {
+    padding: 40px 24px 32px;
+    border-radius: var(--r-xl);
+  }
+  .ts-icon-wrap {
+    width: 64px;
+    height: 64px;
+  }
 }

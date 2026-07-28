@@ -18,11 +18,11 @@ function ToastItem({ toast, onRemove }: ToastItemProps) {
   return (
     <motion.div
       layout
-      initial={{ opacity: 0, x: 32, scale: 0.96 }}
+      initial={{ opacity: 0, x: 40, scale: 0.95 }}
       animate={{ opacity: 1, x: 0, scale: 1 }}
-      exit={{ opacity: 0, x: 32, scale: 0.96 }}
-      transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-      className={`toast-item toast-${toast.type}`}
+      exit={{ opacity: 0, x: 40, scale: 0.95 }}
+      transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+      className={`toast-item toast--${toast.type}`}
     >
       <span className="toast-icon">{ICONS[toast.type]}</span>
       <div className="toast-body">
